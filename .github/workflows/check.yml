@@ -1,0 +1,20 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  llama:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check license and attribution
+        run: |
+          test -s LICENSE && grep -Fx 'Original creator: lkjsxc' NOTICE
+      - name: Bootstrap velvalia
+        run: sh scripts/setup.sh
+      - name: Test the synthetic fixture
+        run: bash scripts/test.sh
+      - name: Compare native stories260K output with llama2.c
+        run: bash scripts/reproduce.sh --260k-only
