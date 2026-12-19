@@ -1,10 +1,10 @@
-# velvalia-llama
+# valvalia-llama
 
-A greedy `llama2.c` v0 checkpoint inference runtime in velvalia.
+A greedy `llama2.c` v0 checkpoint inference runtime in valvalia.
 
 ## Parity
 
-Native velvalia and `llama2.c` `-O3` gave the same printed output byte for byte on `stories260K` and `stories15M` with `"Once upon a time"`, temperature 0, and 128 requested steps. The velvalia interpreter matched on `stories260K`. Runs can stop early. Claims cover stdout only.
+Native valvalia and `llama2.c` `-O3` gave the same printed output byte for byte on `stories260K` and `stories15M` with `"Once upon a time"`, temperature 0, and 128 requested steps. The valvalia interpreter matched on `stories260K`. Runs can stop early. Claims cover stdout only.
 
 ## Units
 
@@ -24,13 +24,13 @@ Run the commands below from a Linux x86-64 shell with Git, Bash, gzip, GNU comma
 ## Setup and test
 
 ```sh
-git clone https://github.com/lkjsxc/velvalia-llama
-cd velvalia-llama
+git clone https://github.com/lkjsxc/valvalia-llama
+cd valvalia-llama
 sh scripts/setup.sh
 bash scripts/test.sh
 ```
 
-`scripts/setup.sh` clones [lkjsxc/velvalia](https://github.com/lkjsxc/velvalia) at `ede191cd351dd90ffb55cea233cfe5aa037718a2`, pinned in `velvalia.rev`, and bootstraps it.
+`scripts/setup.sh` clones [lkjsxc/valvalia](https://github.com/lkjsxc/valvalia) at `ede191cd351dd90ffb55cea233cfe5aa037718a2`, pinned in `valvalia.rev`, and bootstraps it.
 
 `scripts/test.sh` uses only a synthetic fixture after setup. It runs three prompts on native unit and whole builds and two prompts on the interpreter. It tests reuse after a `math` edit and rejection of an environment read in `transformer`.
 
@@ -55,10 +55,14 @@ These previous single-thread `stories15M` generation rates are included for cont
 
 | Build | Generation tokens/s |
 | --- | --- |
-| velvalia native | 34.0 |
+| valvalia native | 34.0 |
 | `llama2.c` `-O2` | 155.9 |
 | `llama2.c` `-O3` | 171.5 |
 | `llama2.c` `-O3 -march=native` | 167.7 |
+
+## Contributions
+
+The repository does not take outside issues or pull requests. Reading, forking and reuse under Apache-2.0 are welcome.
 
 ## License and credits
 

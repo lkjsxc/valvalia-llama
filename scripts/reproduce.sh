@@ -45,7 +45,7 @@ if ((planned)); then
     fetch "$raw/tokenizer.bin" "$models/tokenizer.bin" 50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361
 fi
 
-say "velvalia $pin compiler sha256 $(sha256sum < "$compiler" | cut -d' ' -f1)"
+say "valvalia $pin compiler sha256 $(sha256sum < "$compiler" | cut -d' ' -f1)"
 say "machine $(lscpu | sed -n 's/^Model name: *//p'), $(nproc) CPUs, Linux $(uname -r)"
 say "cc $(cc --version | head -1)"
 cc -O3 -o "$work/run-O3" "$work/run.c" -lm
@@ -60,9 +60,9 @@ prompt='Once upon a time'
 parity() {
     local model=$1 tokenizer=$2 digest=$3
     "$work/run-O3" "$models/$model" -z "$models/$tokenizer" -t 0 -n 128 -i "$prompt" > "$work/$model.reference"
-    "$work/llama" "$model" "$tokenizer" 128 "$prompt" > "$work/$model.velvalia"
-    cmp "$work/$model.reference" "$work/$model.velvalia" || fail "$model output differs"
-    [[ $(sha256sum < "$work/$model.velvalia" | cut -d' ' -f1) == "$digest" ]] || fail "$model differs from recorded stdout"
+    "$work/llama" "$model" "$tokenizer" 128 "$prompt" > "$work/$model.valvalia"
+    cmp "$work/$model.reference" "$work/$model.valvalia" || fail "$model output differs"
+    [[ $(sha256sum < "$work/$model.valvalia" | cut -d' ' -f1) == "$digest" ]] || fail "$model differs from recorded stdout"
     say "parity native $model steps=128 identical $digest"
     ((matches += 1))
 }
@@ -92,17 +92,17 @@ for round in 1 2 3 4 5; do
     done
     start=$(date +%s%N)
     timing=$("$work/llama" stories15M.bin tokenizer.bin $steps "$prompt" 2>&1 >/dev/null)
-    walls[velvalia]+="$(( ($(date +%s%N) - start) / 1000000 )) "
+    walls[valvalia]+="$(( ($(date +%s%N) - start) / 1000000 )) "
     tokens=$(sed -n 's/^decode_tokens \([0-9]*\) .*/\1/p' <<< "$timing")
     micros=$(sed -n 's/.* decode_us \([0-9]*\)$/\1/p' <<< "$timing")
     [[ $tokens =~ ^[1-9][0-9]*$ && $micros =~ ^[1-9][0-9]*$ ]] || fail "missing decode timing"
-    rates[velvalia]+="$(awk -v t="$tokens" -v u="$micros" 'BEGIN { printf "%.3f", t / u * 1000000 }') "
-    loads[velvalia]+="$(sed -n 's/^load_ms //p' <<< "$timing") "
+    rates[valvalia]+="$(awk -v t="$tokens" -v u="$micros" 'BEGIN { printf "%.3f", t / u * 1000000 }') "
+    loads[valvalia]+="$(sed -n 's/^load_ms //p' <<< "$timing") "
     rounds=$round
 done
 median() { tr ' ' '\n' | sed '/^$/d' | sort -g | sed -n 3p; }
 say "benchmark stories15M.bin steps=$steps median of 5 decode tok/s (all five in brackets)"
-for binary in run-O2 run-O3 run-O3-native velvalia; do
+for binary in run-O2 run-O3 run-O3-native valvalia; do
     say "  $binary $(median <<< "${rates[$binary]}") [${rates[$binary]% }] wall_ms median $(median <<< "${walls[$binary]}")"
 done
-say "  velvalia load_ms median $(median <<< "${loads[velvalia]}") [${loads[velvalia]% }]"
+say "  valvalia load_ms median $(median <<< "${loads[valvalia]}") [${loads[valvalia]% }]"

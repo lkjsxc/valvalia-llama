@@ -8,7 +8,7 @@ work=$(mktemp -d "$PWD/target/llama.XXXXXX")
 matches=0
 cleanup() {
     local status=$?
-    if ((status)) || [[ ${VELVALIA_LLAMA_KEEP:-0} == 1 ]]; then
+    if ((status)) || [[ ${VALVALIA_LLAMA_KEEP:-0} == 1 ]]; then
         printf 'llama fixture: %s\n' "$work" >&2
         if ((status)); then
             echo "failed synthetic output comparisons=$matches/14, check stopped at exit $status" >&2

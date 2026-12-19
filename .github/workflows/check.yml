@@ -12,7 +12,7 @@ jobs:
       - name: Check license and attribution
         run: |
           test -s LICENSE && grep -Fx 'Original creator: lkjsxc' NOTICE
-      - name: Bootstrap velvalia
+      - name: Bootstrap valvalia
         run: sh scripts/setup.sh
       - name: Test the synthetic fixture
         run: bash scripts/test.sh
